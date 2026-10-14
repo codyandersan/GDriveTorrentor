@@ -1,46 +1,44 @@
-# Torrent Drive Telegram Bot
+# P2P Cloud Sync Bot
 
-Download torrents directly to your Google Drive by sending magnet links via Telegram. Runs entirely on Google Colab.
+A Telegram bot that handles peer-to-peer network transfers and routes the downloaded files directly to Google Drive. It runs entirely on Google Colab.
 
-This is an improved version of [ogkunald/Torrent-Drive-Telegram-Bot-Using-Colab](https://github.com/ogkunald/Torrent-Drive-Telegram-Bot-Using-Colab).
+I built this version to learn how to manage asynchronous queues, handle API rate limits, and maintain persistent state across ephemeral cloud environments. It is heavily modified and improved from the original base by [ogkunald](https://github.com/ogkunald/Torrent-Drive-Telegram-Bot-Using-Colab)
 
----
+> **Disclaimer:** This project was built strictly as an educational experiment to explore asynchronous task management, peer-to-peer (P2P) networking protocols, and API integrations. It is intended only for downloading legally distributable, open-source files like Linux ISOs or public datasets. Users must adhere to the Terms of Service of their cloud computing providers.
 
-## Improvements over the original
+## Engineering improvements
 
-- /stop command to cancel active downloads
-- /status command with live progress, speed, file size, and ETA
-- Auto-updating status message every 30 seconds (edits in place, no spam)
-- Download queue — send multiple magnets and they run one after another
-- Confirmation step before every download starts
-- Stall detection — auto-cancels if no peers found after 2 minutes
-- Disk space check before starting a download
-- State saved to Drive — queue and history survive session restarts
-- Auto-resumes interrupted downloads on notebook restart
-- Finished files are moved to Drive and local copy is cleaned up automatically
-- Optimized libtorrent settings and extra public trackers for faster speeds
-- Download history with /history command
-
----
+- `/stop` command to cancel active transfers
+- `/status` command with live progress, speed, file size, and ETA
+- Status message that edits in place every 30 seconds to prevent chat spam
+- Download queue, so you can send multiple magnet links and they run one after another
+- Confirmation step before any transfer starts
+- Stall detection that auto-cancels if no peers are found after 2 minutes
+- Disk space check before starting a task
+- State persistence, so the queue and history survive session restarts
+- Auto-resume of interrupted transfers on notebook restart
+- Finished files are moved to Drive and local Colab storage is cleaned up automatically
+- Tuned libtorrent settings and extra public trackers for better routing speeds
+- Transfer history with the `/history` command
 
 ## Setup
 
 ### 1. Create a Telegram bot
 
-- Open Telegram and search for BotFather
-- Send /newbot and follow the prompts
-- Copy the token BotFather gives you
+1. Open Telegram and search for BotFather.
+2. Send `/newbot` and follow the prompts.
+3. Copy the token BotFather gives you.
 
 ### 2. Add the token to Colab Secrets
 
-- Open the notebook in Google Colab
-- Click the key icon in the left sidebar (Secrets tab)
-- Add a new secret with the name `BOT_TOKEN` and paste your token as the value
-- Enable notebook access for the secret
+1. Open the notebook in Google Colab.
+2. Click the key icon in the left sidebar (Secrets tab).
+3. Add a new secret named `BOT_TOKEN` and paste your token as the value.
+4. Enable notebook access for the secret.
 
 ### 3. Mount Google Drive
 
-Run the first cell to mount your Drive:
+Run the first cell:
 
 ```python
 from google.colab import drive
@@ -51,12 +49,12 @@ drive.mount('/content/drive')
 
 Run the second cell:
 
-```python
+```
 !apt install python3-libtorrent
 !pip install lbry-libtorrent
 ```
 
-### 5. Run the bot cell
+### 5. Run the bot
 
 Run the main bot cell. You should see:
 
@@ -65,33 +63,29 @@ Bot started. Restoring state...
 Waiting for messages...
 ```
 
----
-
 ## Runtime settings
 
-**Always select Python 3 with the 2025.07 runtime version.**
-
-Go to Runtime -> Change runtime type and select the 2025.07 runtime. Other versions may have incompatible libtorrent builds.
-
----
+Select **Python 3** with the **2025.07** runtime version. Go to Runtime > Change runtime type and choose 2025.07. Other versions may have incompatible libtorrent builds.
 
 ## Commands
 
 | Command | Description |
 |---|---|
 | Send a magnet link | Start the confirmation flow |
-| /confirm | Confirm and start or queue the download |
-| /cancel | Abort the pending confirmation |
-| /status | Show current download progress |
-| /stop | Cancel the active download |
-| /queue | Show queued downloads |
-| /history | Show last 10 completed downloads |
-| /help | Show command list |
+| `/confirm` | Confirm and start or queue the transfer |
+| `/cancel` | Abort the pending confirmation |
+| `/status` | Show current transfer progress |
+| `/stop` | Cancel the active transfer |
+| `/queue` | Show queued transfers |
+| `/history` | Show last 10 completed transfers |
+| `/help` | Show command list |
+
+## Architecture notes
+
+- Cloud environments like Colab are ephemeral and disconnect after browser inactivity or hard time limits. To handle this, the bot saves the queue and history to Google Drive, so operations resume gracefully after a runtime restart.
+- Completed files are moved from Colab local storage to `/MyDrive/Downloads/` automatically to manage disk space.
+- If the bot cannot reach Telegram (common in some regions due to network blocks), try disconnecting and reconnecting the runtime to get a different server, or use Colab Pro for more stable connectivity.
 
 ---
 
-## Notes
-
-- Free Colab sessions disconnect after 90 minutes of browser inactivity and have a 12-hour hard limit. State is saved to Drive so you can restart and resume without losing your queue or history.
-- Completed files are moved from Colab local storage to `/MyDrive/Movies/` automatically.
-- If the bot cannot reach Telegram (common in some regions), try disconnecting and reconnecting the runtime to get a different server, or use Colab Pro for more stable connectivity.
+*Project architecture, logic flow, and deployment handled by me, boilerplate code and documentation formatting drafted with the assistance of Claude.*
