@@ -1,4 +1,4 @@
-# P2P Cloud Sync Bot
+# CollabBot: P2P Cloud Sync
 
 A Telegram bot that handles peer-to-peer network transfers and routes the downloaded files directly to Google Drive. It runs entirely on Google Colab.
 
